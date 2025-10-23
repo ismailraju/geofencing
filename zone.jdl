@@ -1,0 +1,12 @@
+entity Zone {
+  name String,
+  description String,
+  geom String required,
+  properties String
+}
+
+dto Zone with mapstruct
+paginate Zone with pagination
+service Zone with serviceClass
+
+

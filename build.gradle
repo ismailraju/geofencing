@@ -168,7 +168,15 @@ dependencies {
     annotationProcessor "org.glassfish.jaxb:jaxb-runtime"
     annotationProcessor "org.hibernate.orm:hibernate-jpamodelgen"
     developmentOnly "org.springframework.boot:spring-boot-docker-compose"
-    // jhipster-needle-gradle-dependency - JHipster will add additional dependencies here
+
+    implementation 'org.hibernate:hibernate-spatial:6.2.0.Final'
+    implementation 'org.locationtech.jts:jts-core:1.19.0'
+    implementation 'org.locationtech.jts.io:jts-io-common:1.19.0'
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
+
+
+
+  // jhipster-needle-gradle-dependency - JHipster will add additional dependencies here
 }
 
 task cleanResources(type: Delete) {

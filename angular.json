@@ -35,8 +35,20 @@
               "src/main/webapp/manifest.webapp",
               "src/main/webapp/robots.txt"
             ],
-            "styles": ["src/main/webapp/content/scss/vendor.scss", "src/main/webapp/content/scss/global.scss"],
-            "scripts": []
+            "styles": [
+              "node_modules/leaflet/dist/leaflet.css",
+              "node_modules/leaflet-draw/dist/leaflet.draw.css",
+              "node_modules/leaflet.fullscreen/Control.FullScreen.css",
+              "src/main/webapp/content/scss/vendor.scss",
+              "src/main/webapp/content/scss/global.scss"
+            ],
+            "scripts": [
+              "node_modules/leaflet/dist/leaflet.js",
+              "node_modules/leaflet-draw/dist/leaflet.draw.js",
+              "node_modules/leaflet.fullscreen/Control.FullScreen.js",
+              "node_modules/notiflix/dist/notiflix-notify-aio-3.2.8.min.js"
+            ],
+            "allowedCommonJsDependencies": ["leaflet", "leaflet.fullscreen", "leaflet-draw", "notiflix"]
           },
           "configurations": {
             "production": {
@@ -111,6 +123,7 @@
       "path": "./build/angular/",
       "environment": "all"
     },
-    "packageManager": "npm"
+    "packageManager": "npm",
+    "analytics": "bf3619e2-479e-4218-b338-091f63840f18"
   }
 }

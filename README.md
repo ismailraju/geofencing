@@ -54,6 +54,17 @@ auto-refreshes when files change on your hard drive.
 ./npmw start
 ```
 
+./npmw install leaflet @turf/turf
+
+./npmw install leaflet @turf/turf
+./npmw install --save-dev @types/leaflet
+
+./npmw install leaflet-draw leaflet.fullscreen notiflix
+
+./npmw install --save-dev @types/leaflet
+./npmw install --save-dev @types/leaflet-draw
+./npmw install notiflix
+
 Npm is also used to manage CSS and JavaScript dependencies used in this application. You can upgrade dependencies by
 specifying a newer version in [package.json](package.json). You can also run `./npmw update` and `./npmw install` to manage dependencies.
 Add the `help` flag on any command to see how you can use it. For example, `./npmw help update`.
