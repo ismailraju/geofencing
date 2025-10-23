@@ -1,0 +1,52 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (zone(); as zoneRef) {
+      <div>
+        <h2 data-cy="zoneDetailsHeading"><span jhiTranslate="geofencingApp.zone.detail.title">Zone</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ zoneRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="geofencingApp.zone.name">Name</span></dt>
+          <dd>
+            <span>{{ zoneRef.name }}</span>
+          </dd>
+          <dt><span jhiTranslate="geofencingApp.zone.description">Description</span></dt>
+          <dd>
+            <span>{{ zoneRef.description }}</span>
+          </dd>
+          <dt><span jhiTranslate="geofencingApp.zone.geom">Geom</span></dt>
+          <dd>
+            <span>{{ zoneRef.geom }}</span>
+          </dd>
+          <dt><span jhiTranslate="geofencingApp.zone.properties">Properties</span></dt>
+          <dd>
+            <span>{{ zoneRef.properties }}</span>
+          </dd>
+        </dl>
+
+        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left"></fa-icon>&nbsp;<span jhiTranslate="entity.action.back">Back</span>
+        </button>
+
+        <button type="button" [routerLink]="['/zone', zoneRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt"></fa-icon>&nbsp;<span jhiTranslate="entity.action.edit">Edit</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <h2>Zone Map Example</h2>
+    <div id="map" style="height: 400px; width: 100%; border-radius: 8px"></div>
+  </div>
+</div>
