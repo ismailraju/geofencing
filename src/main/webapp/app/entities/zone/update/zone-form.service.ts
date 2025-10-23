@@ -43,9 +43,7 @@ export class ZoneFormService {
       ),
       name: new FormControl(zoneRawValue.name),
       description: new FormControl(zoneRawValue.description),
-      geom: new FormControl(zoneRawValue.geom, {
-        validators: [Validators.required],
-      }),
+      geom: new FormControl(zoneRawValue.geom),
       properties: new FormControl(zoneRawValue.properties),
     });
   }

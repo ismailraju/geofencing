@@ -59,40 +59,52 @@ export class ZoneUpdateComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   save(): void {
-    if (!this.drawnItems) return;
+    const currentGeomValue = this.editForm.get('geom')?.value;
+    console.warn('currentGeomValue:', JSON.stringify(currentGeomValue));
+    if (!this.drawnItems) {
+      console.warn('No drawn items, setting geom = null');
+      //           this.editForm.get('geom')?.setValue(null);
+    } else {
+      // Convert drawn items to GeoJSON FeatureCollection
+      const geojson = this.drawnItems.toGeoJSON() as GeoJSON.FeatureCollection;
+      console.warn('drawnItems GeoJSON:', geojson);
 
-    const geojson = this.drawnItems.toGeoJSON() as GeoJSON.FeatureCollection;
-    console.warn('drawnItems', geojson);
-    console.warn('drawnItemsStr', JSON.stringify(geojson));
-
-    if (geojson?.type === 'FeatureCollection' && geojson.features.length > 0) {
+      // Initialize MultiPolygon structure
       const multiPolygon: GeoJSON.MultiPolygon = {
         type: 'MultiPolygon',
         coordinates: [],
       };
 
-      geojson.features.forEach(feature => {
-        if (feature.geometry?.type === 'Polygon') {
-          // ✅ Push Polygon coordinates correctly (as one element of MultiPolygon)
-          multiPolygon.coordinates.push(feature.geometry.coordinates);
-        } else if (feature.geometry?.type === 'MultiPolygon') {
-          // ✅ Merge MultiPolygon coordinates properly
-          multiPolygon.coordinates.push(...feature.geometry.coordinates);
-        } else {
-          console.warn('Ignoring non-polygon feature type:', feature.geometry?.type);
-        }
-      });
+      // Process features
+      if (geojson?.type === 'FeatureCollection' && geojson.features.length > 0) {
+        geojson.features.forEach(feature => {
+          const geometry = feature.geometry;
+          if (!geometry) return;
 
-      // ✅ Handle the case where the user drew no polygon
-      if (multiPolygon.coordinates.length === 0) {
-        console.warn('No polygon geometry found, setting geom = null');
-        this.editForm.get('geom')?.setValue(null);
+          switch (geometry.type) {
+            case 'Polygon':
+              multiPolygon.coordinates.push(geometry.coordinates);
+              break;
+            case 'MultiPolygon':
+              multiPolygon.coordinates.push(...geometry.coordinates);
+              break;
+            default:
+              console.warn('Skipping non-polygon feature:', geometry.type);
+          }
+        });
+
+        // Only set value if we have valid polygons
+        if (multiPolygon.coordinates.length > 0) {
+          this.editForm.get('geom')?.setValue(JSON.stringify(multiPolygon));
+          console.warn('Geom set to MultiPolygon:', multiPolygon);
+        } else {
+          console.warn('No valid polygons found, setting geom = null');
+          this.editForm.get('geom')?.setValue(null);
+        }
       } else {
-        console.warn('save to field multiPolygon', JSON.stringify(multiPolygon));
-        this.editForm.get('geom')?.setValue(JSON.stringify(multiPolygon));
+        console.warn('No features found, setting geom = null');
+        this.editForm.get('geom')?.setValue(null);
       }
-    } else {
-      this.editForm.get('geom')?.setValue(null);
     }
 
     if (this.editForm.valid) {
@@ -101,6 +113,7 @@ export class ZoneUpdateComponent implements OnInit, AfterViewInit, OnDestroy {
       if (zone.id !== null) {
         this.subscribeToSaveResponse(this.zoneService.update(zone));
       } else {
+        this.editForm.get('geom')?.setValue(currentGeomValue);
         this.subscribeToSaveResponse(this.zoneService.create(zone));
       }
     } else {

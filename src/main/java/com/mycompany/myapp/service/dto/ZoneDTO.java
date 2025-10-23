@@ -1,5 +1,6 @@
 package com.mycompany.myapp.service.dto;
 
+import jakarta.persistence.Lob;
 import jakarta.validation.constraints.*;
 import java.io.Serializable;
 import java.util.Objects;
@@ -17,7 +18,7 @@ public class ZoneDTO implements Serializable {
 
     private String description;
 
-    private String geom;
+    private @Lob String geom;
 
     //    private Geometry geom;
 
