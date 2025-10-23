@@ -4,6 +4,7 @@ import com.mycompany.myapp.domain.Zone;
 import com.mycompany.myapp.repository.ZoneRepository;
 import com.mycompany.myapp.service.dto.ZoneDTO;
 import com.mycompany.myapp.service.mapper.ZoneMapper;
+import java.util.List;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -110,5 +111,11 @@ public class ZoneService {
     public void delete(Long id) {
         LOG.debug("Request to delete Zone : {}", id);
         zoneRepository.deleteById(id);
+    }
+
+    public List<ZoneDTO> findZonesContainingPoint(double lon, double lat) {
+        List<Zone> zones = zoneRepository.findZonesContainingPoint(lon, lat);
+        List<ZoneDTO> dto = zoneMapper.toDto(zones);
+        return dto;
     }
 }

@@ -180,9 +180,10 @@ public class ZoneResource {
     }
 
     @PostMapping("/check-point")
-    public List<Zone> checkPoint(@RequestBody Map<String, Object> payload) {
+    public ResponseEntity<List<ZoneDTO>> checkPoint(@RequestBody Map<String, Object> payload) {
         double lon = ((Number) payload.get("lon")).doubleValue();
         double lat = ((Number) payload.get("lat")).doubleValue();
-        return zoneRepository.findZonesContainingPoint(lon, lat);
+        List<ZoneDTO> dtos = zoneService.findZonesContainingPoint(lon, lat);
+        return ResponseEntity.ok().body(dtos);
     }
 }

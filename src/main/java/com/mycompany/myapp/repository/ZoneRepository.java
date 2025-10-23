@@ -14,7 +14,7 @@ import org.springframework.stereotype.Repository;
 @SuppressWarnings("unused")
 @Repository
 public interface ZoneRepository extends JpaRepository<Zone, Long> {
-    @Query(value = "SELECT * FROM zone " + "WHERE ST_Contains(geom, ST_SetSRID(ST_Point(:lon, :lat), 4326))", nativeQuery = true)
+    @Query(value = "SELECT * FROM zone  WHERE ST_Contains(geom, ST_SetSRID(ST_Point(:lon, :lat), 4326))", nativeQuery = true)
     List<Zone> findZonesContainingPoint(@Param("lon") double lon, @Param("lat") double lat);
 
     // ----- READ -------------------------------------------------

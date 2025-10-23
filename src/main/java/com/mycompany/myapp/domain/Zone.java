@@ -32,9 +32,8 @@ public class Zone implements Serializable {
     //    @Column(name = "geom", nullable = false, columnDefinition = "GEOMETRY")
     //    private String geom;
 
-    @NotNull
     //    @Type(type = "org.hibernate.spatial.JTSGeometryType")
-    @Column(name = "geom", nullable = false, columnDefinition = "geometry(Polygon,4326)")
+    @Column(name = "geom", nullable = false, columnDefinition = "geometry(multipolygon,4326)")
     private Geometry geom; // <-- JTS Geometry
 
     @Column(name = "properties")

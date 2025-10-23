@@ -17,7 +17,6 @@ public class ZoneDTO implements Serializable {
 
     private String description;
 
-    @NotNull
     private String geom;
 
     //    private Geometry geom;

@@ -49,6 +49,14 @@ VALUES (
        -74.01 40.72
   ))', 4326)
        );
+INSERT INTO zone (name, description, geom)
+VALUES ('Matikata Zone', 'Matikata test area',
+        ST_GeomFromText('POLYGON((
+              90.391138 23.821454  ,
+              90.392083 23.821076,
+              90.390709 23.820674,
+              90.391138 23.821454
+  ))', 4326));
 
 
 SELECT id, name, ST_AsText(geom) FROM  zone ;

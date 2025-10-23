@@ -6,6 +6,7 @@ import { finalize } from 'rxjs/operators';
 import * as L from 'leaflet';
 import 'leaflet-draw';
 import 'leaflet.fullscreen';
+import { FeatureCollection, Feature, Polygon, MultiPolygon } from 'geojson';
 
 import SharedModule from 'app/shared/shared.module';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -46,7 +47,7 @@ export class ZoneUpdateComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    setTimeout(() => this.initializeMap(), 100);
+    //     setTimeout(() => this.initializeMap(), 100);
   }
   ngOnDestroy(): void {
     if (this.map) {
@@ -58,10 +59,40 @@ export class ZoneUpdateComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   save(): void {
-    // Extract GeoJSON from map and update form
-    if (this.drawnItems && this.editForm.get('geom')) {
-      const geojson = this.drawnItems.toGeoJSON();
-      this.editForm.get('geom')?.setValue(JSON.stringify(geojson));
+    if (!this.drawnItems) return;
+
+    const geojson = this.drawnItems.toGeoJSON() as GeoJSON.FeatureCollection;
+    console.warn('drawnItems', geojson);
+    console.warn('drawnItemsStr', JSON.stringify(geojson));
+
+    if (geojson?.type === 'FeatureCollection' && geojson.features.length > 0) {
+      const multiPolygon: GeoJSON.MultiPolygon = {
+        type: 'MultiPolygon',
+        coordinates: [],
+      };
+
+      geojson.features.forEach(feature => {
+        if (feature.geometry?.type === 'Polygon') {
+          // ✅ Push Polygon coordinates correctly (as one element of MultiPolygon)
+          multiPolygon.coordinates.push(feature.geometry.coordinates);
+        } else if (feature.geometry?.type === 'MultiPolygon') {
+          // ✅ Merge MultiPolygon coordinates properly
+          multiPolygon.coordinates.push(...feature.geometry.coordinates);
+        } else {
+          console.warn('Ignoring non-polygon feature type:', feature.geometry?.type);
+        }
+      });
+
+      // ✅ Handle the case where the user drew no polygon
+      if (multiPolygon.coordinates.length === 0) {
+        console.warn('No polygon geometry found, setting geom = null');
+        this.editForm.get('geom')?.setValue(null);
+      } else {
+        console.warn('save to field multiPolygon', JSON.stringify(multiPolygon));
+        this.editForm.get('geom')?.setValue(JSON.stringify(multiPolygon));
+      }
+    } else {
+      this.editForm.get('geom')?.setValue(null);
     }
 
     if (this.editForm.valid) {
@@ -116,6 +147,14 @@ export class ZoneUpdateComponent implements OnInit, AfterViewInit, OnDestroy {
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(this.map);
+    // ✅ Add scale control (bottom left by default)
+    L.control
+      .scale({
+        position: 'bottomleft', // or 'bottomright'
+        imperial: false, // show only metric (set to true for both)
+        maxWidth: 200, // optional, control bar width
+      })
+      .addTo(this.map);
 
     // Create editable feature group
     this.drawnItems = new L.FeatureGroup().addTo(this.map);
@@ -125,23 +164,33 @@ export class ZoneUpdateComponent implements OnInit, AfterViewInit, OnDestroy {
       position: 'topleft',
       draw: {
         polygon: {
-          allowIntersection: false,
+          allowIntersection: true,
           showArea: true,
+          repeatMode: true, // keep the tool active to draw multiple polygons
           shapeOptions: {
             color: '#3388ff',
           },
+          // Leaflet.draw accepts null for unlimited points (TS types don’t)
+
+          ...({ maxPoints: null } as any),
         },
         rectangle: {
+          allowIntersection: true,
+          showArea: true,
+          repeatMode: true,
           shapeOptions: {
             color: '#3388ff',
           },
         },
         circle: {
+          allowIntersection: true,
+          showArea: true,
+          repeatMode: true,
           shapeOptions: {
             color: '#3388ff',
           },
         },
-        marker: true,
+        marker: false,
         polyline: false,
         circlemarker: false,
       },
@@ -156,6 +205,8 @@ export class ZoneUpdateComponent implements OnInit, AfterViewInit, OnDestroy {
     });
 
     this.map.addControl(this.drawControl);
+    // create custom button
+    this.addLocateButton();
 
     // Event listeners
     this.map.on((L as any).Draw.Event.CREATED, (e: any) => {
@@ -164,6 +215,61 @@ export class ZoneUpdateComponent implements OnInit, AfterViewInit, OnDestroy {
     });
 
     console.warn('Map initialized');
+  }
+
+  /**
+   * Adds a custom "Locate Me" button to the map.
+   * Your implementation was good, I've just cleaned it up slightly.
+   */
+  private addLocateButton(): void {
+    if (!this.map) return;
+
+    const LocateControl = L.Control.extend({
+      options: {
+        position: 'topleft',
+        className: 'leaflet-control-locate leaflet-bar',
+        html: '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0 0 13 3.06V1h-2v2.06A8.994 8.994 0 0 0 3.06 11H1v2h2.06A8.994 8.994 0 0 0 11 20.94V23h2v-2.06A8.994 8.994 0 0 0 20.94 13H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg>',
+        style:
+          'width: 30px; height: 30px; cursor: pointer; background: white; border-radius: 4px; display: flex; align-items: center; justify-content: center;',
+        zoomLevel: 16, // 👈 Add a custom zoom level here
+      },
+
+      onAdd(map: L.Map) {
+        const container = L.DomUtil.create('div', this.options.className);
+        container.innerHTML = this.options.html!;
+        container.setAttribute('style', this.options.style);
+
+        L.DomEvent.disableClickPropagation(container);
+        L.DomEvent.on(container, 'click', () => this._locate(map), this);
+
+        return container;
+      },
+
+      _locate(map: L.Map) {
+        map.locate({ setView: true, enableHighAccuracy: true, maxZoom: this.options.zoomLevel });
+        // Listen for successful location
+        map.once('locationfound', (e: L.LocationEvent) => {
+          const userLatLng = e.latlng;
+          // ✅ Zoom level around 15–16 ≈ 1km scale (depends on latitude)
+          map.setView(userLatLng, 15, { animate: true });
+
+          // Optional: add a marker
+          L.marker(userLatLng, {
+            title: 'You are here',
+          })
+            .addTo(map)
+            .bindPopup('📍 You are here')
+            .openPopup();
+        });
+
+        // Handle error (e.g., permission denied)
+        map.once('locationerror', () => {
+          alert('Unable to access your location');
+        });
+      },
+    });
+
+    this.map.addControl(new LocateControl());
   }
 
   /**
