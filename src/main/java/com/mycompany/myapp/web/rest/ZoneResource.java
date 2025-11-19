@@ -3,6 +3,7 @@ package com.mycompany.myapp.web.rest;
 import com.mycompany.myapp.domain.Zone;
 import com.mycompany.myapp.repository.ZoneRepository;
 import com.mycompany.myapp.service.ZoneService;
+import com.mycompany.myapp.service.dto.PointDTO;
 import com.mycompany.myapp.service.dto.ZoneDTO;
 import com.mycompany.myapp.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
@@ -84,16 +85,7 @@ public class ZoneResource {
         @Valid @RequestBody ZoneDTO zoneDTO
     ) throws URISyntaxException {
         LOG.debug("REST request to update Zone : {}, {}", id, zoneDTO);
-        if (zoneDTO.getId() == null) {
-            throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
-        }
-        if (!Objects.equals(id, zoneDTO.getId())) {
-            throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
-        }
-
-        if (!zoneRepository.existsById(id)) {
-            throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
-        }
+        validateZoneUpdateRequest(id, zoneDTO);
 
         zoneDTO = zoneService.update(zoneDTO);
         return ResponseEntity.ok()
@@ -118,16 +110,7 @@ public class ZoneResource {
         @NotNull @RequestBody ZoneDTO zoneDTO
     ) throws URISyntaxException {
         LOG.debug("REST request to partial update Zone partially : {}, {}", id, zoneDTO);
-        if (zoneDTO.getId() == null) {
-            throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
-        }
-        if (!Objects.equals(id, zoneDTO.getId())) {
-            throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
-        }
-
-        if (!zoneRepository.existsById(id)) {
-            throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
-        }
+        validateZoneUpdateRequest(id, zoneDTO);
 
         Optional<ZoneDTO> result = zoneService.partialUpdate(zoneDTO);
 
@@ -180,10 +163,20 @@ public class ZoneResource {
     }
 
     @PostMapping("/check-point")
-    public ResponseEntity<List<ZoneDTO>> checkPoint(@RequestBody Map<String, Object> payload) {
-        double lon = ((Number) payload.get("lon")).doubleValue();
-        double lat = ((Number) payload.get("lat")).doubleValue();
-        List<ZoneDTO> dtos = zoneService.findZonesContainingPoint(lon, lat);
+    public ResponseEntity<List<ZoneDTO>> checkPoint(@RequestBody PointDTO point) {
+        List<ZoneDTO> dtos = zoneService.findZonesContainingPoint(point.getLon(), point.getLat());
         return ResponseEntity.ok().body(dtos);
+    }
+
+    private void validateZoneUpdateRequest(Long id, ZoneDTO zoneDTO) {
+        if (zoneDTO.getId() == null) {
+            throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
+        }
+        if (!Objects.equals(id, zoneDTO.getId())) {
+            throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
+        }
+        if (!zoneRepository.existsById(id)) {
+            throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
+        }
     }
 }
